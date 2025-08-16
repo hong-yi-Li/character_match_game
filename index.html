@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>画江湖之不良人 - 看图猜角色</title>
+  <style>
+    /* 页面基础样式 */
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+    }
+    
+    .container {
+      display: flex;
+      flex: 1;
+      margin: 20px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    /* 左侧图片预览区 */
+    .left {
+      flex: 2;
+      background: linear-gradient(145deg, #f8f9fa, #e9ecef);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      border-right: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    
+    .image-number {
+      font-size: 1.4em;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: #495057;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .navigation-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 25px;
+      max-width: 80%;
+      justify-content: center;
+    }
+    
+    .nav-btn {
+      width: 35px;
+      height: 35px;
+      border: 2px solid #dee2e6;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #fff;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .nav-btn.answered {
+      background: linear-gradient(145deg, #28a745, #20c997);
+      color: white;
+      border-color: #28a745;
+    }
+    
+    .nav-btn.current {
+      border: 2px solid #007bff;
+      background: #007bff;
+      color: white;
+      font-weight: bold;
+      transform: scale(1.1);
+    }
+    
+    .image-container {
+      width: 85%;
+      height: 75vh;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border: 3px solid #e9ecef;
+      border-radius: 15px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .image-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .image-container img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    
+    .nav-buttons {
+      display: flex;
+      gap: 15px;
+    }
+    
+    .nav-buttons button {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 25px;
+      background: linear-gradient(145deg, #007bff, #0056b3);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+    }
+    
+    .nav-buttons button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+    }
+    
+    /* 右侧样式 */
+    .right {
+      flex: 1;
+      background: #fff;
+      overflow-y: auto;
+      padding: 30px;
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    
+    h2 {
+      margin-top: 0;
+      margin-bottom: 25px;
+      color: #495057;
+      font-size: 1.8em;
+      font-weight: 600;
+      text-align: center;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    
+    .character-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 15px;
+      padding: 15px;
+      margin-bottom: 25px;
+    }
+    
+    .character-btn {
+      padding: 15px 10px;
+      border: 2px solid #e9ecef;
+      background: #fff;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+      font-size: 0.95em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .character-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s;
+    }
+    
+    .character-btn:hover::before {
+      left: 100%;
+    }
+    
+    .character-btn:hover {
+      background: #f8f9fa;
+      border-color: #007bff;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .character-btn.selected {
+      background: linear-gradient(145deg, #28a745, #20c997);
+      color: white;
+      border-color: #28a745;
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+    }
+    
+    .character-btn.selected:hover {
+      background: linear-gradient(145deg, #218838, #1e7e34);
+      transform: scale(1.05) translateY(-2px);
+    }
+    
+    .character-btn.used {
+      background: #f8f9fa;
+      border-color: #ced4da;
+      color: #6c757d;
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .character-btn.used::after {
+      content: "已用";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      font-size: 10px;
+      color: #6c757d;
+      background: #e9ecef;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    
+    .character-btn.selected::after {
+      content: none;
+    }
+    
+    /* 提交按钮 */
+    #submitBtn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 25px;
+      background: linear-gradient(145deg, #dc3545, #c82333);
+      color: white;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+    }
+    
+    #submitBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+      background: linear-gradient(145deg, #c82333, #a71e2a);
+    }
+    
+    /* 结果显示 */
+    #result {
+      margin-top: 25px;
+      white-space: pre-wrap;
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 4px solid #007bff;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9em;
+      line-height: 1.6;
+      color: #495057;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    
+    /* 滚动条样式 */
+    .right::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .right::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+    
+    .right::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 4px;
+    }
+    
+    .right::-webkit-scrollbar-thumb:hover {
+      background: #a8a8a8;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        margin: 10px;
+      }
+      
+      .left, .right {
+        flex: none;
+      }
+      
+      .image-container {
+        height: 50vh;
+      }
+      
+      .character-list {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 左侧：图片切换区 -->
+  <div class="left">
+    <div class="image-number">第 <span id="currentImageNumber">1</span> / 15 张</div>
+    <div class="navigation-bar" id="navigationBar"></div>
+    <div class="image-container">
+      <img id="characterImage" src="" alt="角色图片">
+    </div>
+    <div class="nav-buttons">
+      <button onclick="prevImage()">上一张</button>
+      <button onclick="nextImage()">下一张</button>
+    </div>
+  </div>
+
+  <!-- 右侧：角色列表 + 提交按钮 + 结果显示 -->
+  <div class="right">
+    <h2>请点击选择当前图片对应的角色</h2>
+    <div class="character-list" id="characterList"></div>
+    <button id="submitBtn" onclick="submitAnswers()">提交答案</button>
+    <div id="result"></div>
+  </div>
+</div>
+
+<script>
+  // 假设你的 15 张图片名称与角色一一对应，放在同文件夹
+  // 顺序仅作示例，可根据需要调整
+  const images = [
+    "IMG_4544.JPG",
+    "IMG_4546.JPG",
+    "IMG_4545.JPG",
+    "IMG_4542.JPG",
+    "IMG_4540.JPG",
+    "IMG_4548.JPG",
+    "IMG_4539.JPG",
+    "IMG_4549.JPG",
+    "IMG_4537.JPG",
+    "IMG_4541.JPG",
+    "IMG_4536.JPG",
+    "IMG_4551.JPG",
+    "IMG_4538.JPG",
+    "IMG_4543.JPG",
+    "IMG_4550.JPG"
+  ];
+
+  // 角色名称（与上面图片名对应，去掉.png 即可）
+  const characters = [
+    "李星云",
+    "李嗣源",
+    "张子凡",
+    "蚩梦",
+    "姬如雪",
+    "袁天罡",
+    "侯卿",
+    "李淳风",
+    "降臣",
+    "李茂贞",
+    "荧勾",
+    "奥姑",
+    "焊魃",
+    "陆林轩",
+    "述里朵"
+  ];
+
+  // 当前显示的图片索引
+  let currentIndex = 0;
+
+  // 用于记录玩家的选择: { "李星云": "2", ... }，值为图片编号(1~15)
+  let answers = {};
+
+  // 当前选中的角色
+  let currentSelection = null;
+
+  // 初始化右侧角色列表（改为按钮形式）
+  const characterList = document.getElementById("characterList");
+  characters.forEach((ch) => {
+    const button = document.createElement("button");
+    button.className = "character-btn";
+    button.textContent = ch;
+    
+    button.addEventListener("click", () => {
+      // 找到当前图片是否已有选择
+      let currentImageNum = (currentIndex + 1).toString();
+      for (let char in answers) {
+        if (answers[char] === currentImageNum) {
+          delete answers[char]; // 删除之前的选择
+        }
+      }
+      
+      // 更新当前选择
+      answers[ch] = currentImageNum;
+      
+      // 更新所有按钮状态
+      showImage(currentIndex);
+    });
+    
+    characterList.appendChild(button);
+  });
+
+  // 添加键盘事件监听
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      prevImage();
+    } else if (e.key === 'ArrowRight') {
+      nextImage();
+    }
+  });
+
+  // 创建导航栏
+  function createNavigationBar() {
+    const navBar = document.getElementById('navigationBar');
+    navBar.innerHTML = '';
+    
+    for (let i = 0; i < images.length; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'nav-btn';
+      if (i === currentIndex) {
+        btn.classList.add('current');
+      }
+      
+      // 检查该图片是否已经做出选择
+      let hasAnswer = false;
+      for (let char in answers) {
+        if (answers[char] === (i + 1).toString()) {
+          hasAnswer = true;
+          break;
+        }
+      }
+      if (hasAnswer) {
+        btn.classList.add('answered');
+      }
+      
+      btn.textContent = i + 1;
+      btn.onclick = () => {
+        currentIndex = i;
+        showImage(currentIndex);
+      };
+      navBar.appendChild(btn);
+    }
+  }
+
+  // 更新显示图片的函数
+  function showImage(index) {
+    const imgElement = document.getElementById("characterImage");
+    imgElement.src = images[index];
+    imgElement.alt = characters[index];
+    
+    // 更新图片序号
+    document.getElementById('currentImageNumber').textContent = index + 1;
+    
+    // 更新按钮状态
+    document.querySelectorAll('.character-btn').forEach(btn => {
+      const charName = btn.textContent;
+      
+      // 移除所有状态
+      btn.classList.remove('selected', 'used');
+      
+      // 如果这个角色已经被选择过
+      if (answers[charName]) {
+        // 如果是当前图片的选择，标记为selected
+        if (answers[charName] === (index + 1).toString()) {
+          btn.classList.add('selected');
+        } else {
+          // 如果是其他图片的选择，标记为used
+          btn.classList.add('used');
+        }
+      }
+    });
+
+    // 更新导航栏
+    createNavigationBar();
+  }
+
+  // 修改 prevImage 和 nextImage 函数，确保它们调用 showImage
+  function prevImage() {
+    currentIndex = (currentIndex - 1 + images.length) % images.length;
+    showImage(currentIndex);
+  }
+
+  function nextImage() {
+    currentIndex = (currentIndex + 1) % images.length;
+    showImage(currentIndex);
+  }
+
+  // 提交答案，计算得分并显示结果
+  function submitAnswers() {
+    let score = 0;
+    let total = images.length;
+    let resultText = "";
+
+    // 创建反向映射：图片索引 -> 选择的角色
+    let imageSelections = {};
+    for (let char in answers) {
+      let imageIndex = parseInt(answers[char]) - 1;
+      imageSelections[imageIndex] = char;
+    }
+
+    // 检查每张图片的选择情况
+    for (let i = 0; i < images.length; i++) {
+      let selectedChar = imageSelections[i] || "未选择";
+      let correctChar = characters[i];
+      
+      if (selectedChar === correctChar) {
+        score++;
+        resultText += `第 ${i + 1} 张图片：你选择了 "${selectedChar}"，正确！\n`;
+      } else {
+        resultText += `第 ${i + 1} 张图片：你选择了 "${selectedChar}"，正确答案是 "${correctChar}"\n`;
+      }
+    }
+
+    resultText += `\n总共正确：${score} / ${total}`;
+    document.getElementById("result").textContent = resultText;
+  }
+
+  // 初始化显示
+  showImage(currentIndex);
+  createNavigationBar();
+</script>
+
+</body>
+</html>
